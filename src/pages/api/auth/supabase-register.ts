@@ -14,7 +14,7 @@ export const POST: APIRoute = async ({request}) => {
     const responseHeaders = new Headers({'Content-Type': 'application/json'});
     const supabase = createSupabaseServerClientFromRequest(request, responseHeaders);
 
-    let body: {email?: string; password?: string; display_name?: string};
+    let body: {email?: string; password?: string; display_name?: string; captchaToken?: string};
     try {
         body = await request.json();
     } catch {
@@ -24,7 +24,7 @@ export const POST: APIRoute = async ({request}) => {
         });
     }
 
-    const {email, password, display_name} = body;
+    const {email, password, display_name, captchaToken} = body;
     if (!email || !password || !display_name) {
         return new Response(JSON.stringify({error: 'Email, password and display name required.'}), {
             status: 400,
@@ -50,6 +50,7 @@ export const POST: APIRoute = async ({request}) => {
         email,
         password,
         options: {
+            captchaToken,
             data: {display_name: trimmedName},
             emailRedirectTo: `${getOrigin(request)}/api/auth/callback?flow=signup`,
         },
@@ -65,6 +66,8 @@ export const POST: APIRoute = async ({request}) => {
             msg = 'Please enter a valid email address.';
         else if (/password.*short|at least/i.test(msg))
             msg = 'Password must be at least 6 characters.';
+        else if (/captcha/i.test(msg))
+            msg = 'Human verification failed. Please try again.';
         return new Response(JSON.stringify({error: msg}), {
             status: 400,
             headers: {'Content-Type': 'application/json'},

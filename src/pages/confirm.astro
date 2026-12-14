@@ -52,6 +52,7 @@ const errorHeading = isRecovery ? 'Reset link invalid' : 'Confirmation failed';
                             <input id="resend-email" type="email" class="login-input" placeholder="you@example.com" autocomplete="email"/>
                         </div>
                         <p id="resend-hint" class="hidden" style="font-size:13px; color:var(--text-muted); margin:0; text-align:center;"></p>
+                        <div id="resend-captcha" class="captcha-slot"></div>
                         <button id="resend-btn" type="button" class="btn btn-accent" style="height:40px; padding:0 28px; font-size:14px;">{isRecovery ? 'Resend reset link' : 'Resend confirmation email'}</button>
                     </div>
                     <a href="/account" class="btn" style="height:40px; padding:0 28px; font-size:14px; text-decoration:none;">Back to Login</a>
@@ -92,6 +93,7 @@ const errorHeading = isRecovery ? 'Reset link invalid' : 'Confirmation failed';
 
 <script>
 import {showToast} from '../scripts/toast';
+import {mountTurnstile, CAPTCHA_PENDING_MSG} from '../scripts/turnstile';
 
 const resendBlock = document.getElementById('resend-block');
 if (resendBlock) {
@@ -103,6 +105,7 @@ if (resendBlock) {
     const btn = document.getElementById('resend-btn') as HTMLButtonElement | null;
     const defaultLabel = btn?.textContent ?? 'Resend';
     const LOADING_DOTS = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+    const captcha = mountTurnstile(document.getElementById('resend-captcha'), isRecovery ? 'reset_password' : 'resend');
 
     let storedEmail = '';
     try { storedEmail = sessionStorage.getItem('ss_pending_confirm_email') ?? ''; } catch {}
@@ -134,13 +137,17 @@ if (resendBlock) {
             showToast(email ? 'Please enter a valid email address.' : 'Please enter your email address.', 'error');
             return;
         }
+        if (captcha.missing()) {
+            showToast(CAPTCHA_PENDING_MSG, 'error');
+            return;
+        }
         btn.disabled = true;
         btn.innerHTML = LOADING_DOTS;
         try {
             const res = await fetch(endpoint, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({email}),
+                body: JSON.stringify({email, captchaToken: captcha.token()}),
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok || !data.ok) {
@@ -161,6 +168,8 @@ if (resendBlock) {
             showToast('Network error. Please try again.', 'error');
             btn.disabled = false;
             btn.textContent = defaultLabel;
+        } finally {
+            captcha.reset();
         }
     });
 }

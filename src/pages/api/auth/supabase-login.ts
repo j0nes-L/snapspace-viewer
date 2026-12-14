@@ -5,7 +5,7 @@ export const POST: APIRoute = async ({request}) => {
     const responseHeaders = new Headers({'Content-Type': 'application/json'});
     const supabase = createSupabaseServerClientFromRequest(request, responseHeaders);
 
-    let body: {email?: string; password?: string};
+    let body: {email?: string; password?: string; captchaToken?: string};
     try {
         body = await request.json();
     } catch {
@@ -15,7 +15,7 @@ export const POST: APIRoute = async ({request}) => {
         });
     }
 
-    const {email, password} = body;
+    const {email, password, captchaToken} = body;
     if (!email || !password) {
         return new Response(JSON.stringify({error: 'Email and password required.'}), {
             status: 400,
@@ -23,10 +23,10 @@ export const POST: APIRoute = async ({request}) => {
         });
     }
 
-    const {data, error} = await supabase.auth.signInWithPassword({email, password});
+    const {data, error} = await supabase.auth.signInWithPassword({email, password, options: {captchaToken}});
 
     if (error || !data.session) {
-        return new Response(JSON.stringify({error: error?.message ?? 'Login failed.'}), {
+        return new Response(JSON.stringify({error: /captcha/i.test(error?.message ?? '') ? 'Human verification failed. Please try again.' : error?.message ?? 'Login failed.'}), {
             status: 401,
             headers: {'Content-Type': 'application/json'},
         });
