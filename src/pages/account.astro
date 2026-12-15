@@ -157,6 +157,7 @@ const mode = Astro.url.searchParams.get('mode');
                             <input id="reg-password-confirm" type="password" class="login-input" placeholder="Repeat password" autocomplete="new-password" required minlength="6"/>
                         </div>
                         <div id="register-captcha" class="form-group captcha-slot"></div>
+                        <p style="font-size:11px; color:var(--text-muted); margin:-6px 0 10px;">Protected by Cloudflare Turnstile, which is only loaded on this tab. See our <a href="/privacy#turnstile" class="footer-link">Privacy Policy</a>.</p>
                         <div id="register-error" class="login-error hidden"></div>
                         <button type="submit" id="register-btn" class="btn btn-accent auth-submit-btn" disabled>Create Account</button>
                     </form>
@@ -272,10 +273,12 @@ function switchToRegister() {
     panelRegister?.classList.remove('hidden');
     panelLogin?.classList.add('hidden');
     resetRegisterPanel();
+    registerCaptcha ??= mountTurnstile(document.getElementById('register-captcha'), 'signup');
 }
 tabLogin?.addEventListener('click', switchToLogin);
 tabRegister?.addEventListener('click', switchToRegister);
 
+let registerCaptcha: ReturnType<typeof mountTurnstile> | null = null; // mounted on first Register tab open, so Cloudflare is never contacted for login-only visits
 let regRedirectTimer: ReturnType<typeof setInterval> | null = null;
 let regRedirectTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -389,7 +392,6 @@ const regEmailEl = document.getElementById('reg-email') as HTMLInputElement | nu
 const regNameEl = document.getElementById('reg-display-name') as HTMLInputElement | null;
 const regPasswordEl = document.getElementById('reg-password') as HTMLInputElement | null;
 const regConfirmEl = document.getElementById('reg-password-confirm') as HTMLInputElement | null;
-const registerCaptcha = mountTurnstile(document.getElementById('register-captcha'), 'signup'); // human check for sign-up
 
 function updateRegisterBtn() {
     if (registerBtn) registerBtn.disabled = !(
@@ -422,7 +424,7 @@ registerForm?.addEventListener('submit', async (e) => {
     if (password.length < 6) { markField('reg-password', true); setError(registerError, 'Password must be at least 6 characters.'); return; }
     if (display_name.length < 3 || display_name.length > 24) { markField('reg-display-name', true); setError(registerError, 'Display name must be between 3 and 24 characters.'); return; }
     if (!/^[\p{L}\p{N} ._-]+$/u.test(display_name)) { markField('reg-display-name', true); setError(registerError, 'Display name may only contain letters, numbers, spaces, dots, underscores and hyphens.'); return; }
-    if (registerCaptcha.missing()) { setError(registerError, CAPTCHA_PENDING_MSG); return; }
+    if (!registerCaptcha || registerCaptcha.missing()) { setError(registerError, CAPTCHA_PENDING_MSG); return; }
 
     clearError(registerError);
     if (registerBtn) { registerBtn.disabled = true; registerBtn.innerHTML = LOADING_DOTS; }
@@ -454,7 +456,7 @@ registerForm?.addEventListener('submit', async (e) => {
         setError(registerError, 'Network error. Please try again.');
         showToast('Network error. Please try again.', 'error');
     } finally {
-        registerCaptcha.reset();
+        registerCaptcha?.reset();
         if (registerBtn) { registerBtn.disabled = false; registerBtn.textContent = 'Create Account'; updateRegisterBtn(); }
     }
 });

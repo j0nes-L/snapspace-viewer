@@ -176,16 +176,31 @@ const openViewerHref = user
                 </p>
 
                 <div class="about-video">
-                    <iframe
-                        src="https://www.youtube-nocookie.com/embed/tTyBfV5ph5Q?cc_load_policy=1&cc_lang_pref=en&hl=en&rel=0"
-                        title="SnapSpace — Trailer"
-                        loading="lazy"
-                        referrerpolicy="strict-origin-when-cross-origin"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowfullscreen
+                    <button
+                        type="button"
+                        id="about-video-load"
+                        class="about-video-load"
+                        aria-label="Play trailer (loads the video from YouTube)"
                     >
-                    </iframe>
+                        <img
+                            src="/images/trailer-poster.webp"
+                            alt=""
+                            width="1280"
+                            height="720"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                        <span class="about-video-play">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+                            Play trailer
+                        </span>
+                    </button>
                 </div>
+                <p class="about-video-note">
+                    The video is only loaded from YouTube (Google) after you
+                    click play. Your IP address and browser data are then sent
+                    to Google. See our <a href="/privacy#youtube" class="footer-link">Privacy Policy</a>.
+                </p>
 
                 <h3 class="landing-subhead">Why SnapSpace?</h3>
 
@@ -405,5 +420,18 @@ const openViewerHref = user
 
         <script src="../scripts/landing-bg.ts"></script>
         <script src="../scripts/landing-preview.ts"></script>
+        <script>
+            const TRAILER_SRC = "https://www.youtube-nocookie.com/embed/tTyBfV5ph5Q?cc_load_policy=1&cc_lang_pref=en&hl=en&rel=0&autoplay=1"; // only requested after the visitor clicks play
+
+            document.getElementById("about-video-load")?.addEventListener("click", (e) => {
+                const iframe = document.createElement("iframe");
+                iframe.src = TRAILER_SRC;
+                iframe.title = "SnapSpace — Trailer";
+                iframe.referrerPolicy = "strict-origin-when-cross-origin";
+                iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+                iframe.allowFullscreen = true;
+                (e.currentTarget as HTMLElement).replaceWith(iframe);
+            }, { once: true });
+        </script>
     </body>
 </html>

@@ -24,7 +24,7 @@ import "../styles/global.css";
                 <h1>Privacy Policy</h1>
             </header>
             <main class="privacy-content">
-                <p class="privacy-updated">Last updated: 14 August 2026</p>
+                <p class="privacy-updated">Last updated: 15 December 2026</p>
 
                 <h2>1. Controller</h2>
                 <p>
@@ -104,6 +104,17 @@ import "../styles/global.css";
                         secure and functional service).
                     </li>
                     <li>
+                        <strong>Bot protection for account registration</strong>
+                        (Cloudflare Turnstile) — Art. 6(1)(f) DSGVO (legitimate interest
+                        in protecting the service, and the people whose email addresses
+                        bots enter, against automated fake registrations).
+                    </li>
+                    <li>
+                        <strong>Playing the trailer video</strong> (YouTube) — Art.
+                        6(1)(a) DSGVO (consent), which you give by clicking the play
+                        button.
+                    </li>
+                    <li>
                         <strong
                             >Public display of scans during the test phase</strong
                         > — Art. 6(1)(a) DSGVO (consent), which you give by choosing
@@ -134,11 +145,13 @@ import "../styles/global.css";
                     This website does not use advertising cookies, analytics, or
                     any third-party tracking technologies. We do not embed
                     social media plugins, fonts loaded from external servers, or
-                    advertising networks.
+                    advertising networks. The trailer video on the start page is
+                    only loaded from YouTube once you click play (see below).
                 </p>
                 <p>
-                    We only use storage that is strictly necessary to provide
-                    the service you requested (§ 25(2) no. 2 TDDDG / ePrivacy
+                    Without your click, we only store or read information on
+                    your device where this is strictly necessary to provide the
+                    service you requested (§ 25(2) no. 2 TDDDG / ePrivacy
                     exemption), which is why no cookie consent banner is shown:
                 </p>
                 <ul>
@@ -156,7 +169,23 @@ import "../styles/global.css";
                         It is stored in your browser only and cleared when you
                         close the tab.
                     </li>
+                    <li>
+                        <strong>Bot check on the registration form</strong> (Cloudflare
+                        Turnstile): only loaded when you open the <em>Register</em> tab.
+                        It reads technical signals from your browser solely to tell
+                        humans apart from automated bots, which is required to offer
+                        registration securely (see section 6).
+                    </li>
                 </ul>
+                <p>
+                    <strong>YouTube video:</strong> the trailer on the start page
+                    is shown as a preview image served from our own server. Only
+                    when you click play is the video loaded from YouTube, which
+                    may then store and read information in your browser (e.g.
+                    in local storage). Your click is your consent (§ 25(1)
+                    TDDDG); it is not saved, so the video is blocked again the
+                    next time you open the page (see section 6).
+                </p>
 
                 <h2>6. Hosting, Processors and Third-Party Services</h2>
                 <p>
@@ -181,22 +210,36 @@ import "../styles/global.css";
                             class="footer-link">Vercel Privacy Policy</a
                         >.
                     </li>
-                    <li>
+                    <li id="turnstile">
                         <strong>Cloudflare, Inc.</strong> (101 Townsend St., San Francisco,
                         CA 94107, USA) — authoritative DNS for the domain <code
                             >snapspace.cloud</code
-                        >. When your device looks up our domain, Cloudflare
+                        > and bot protection (Turnstile) on the registration form.
+                        When your device looks up our domain, Cloudflare
                         processes the DNS query and the IP address of the
                         resolver making it. Our DNS records are <strong
                             >not</strong
                         > proxied through Cloudflare, so Cloudflare does not receive,
                         terminate or inspect the content of your requests to this
-                        website. Transfers to the USA are safeguarded by EU Standard
-                        Contractual Clauses. See the <a
+                        website. When you open the <em>Register</em> tab, the
+                        Turnstile widget is loaded from <code
+                            >challenges.cloudflare.com</code
+                        > and processes your IP address, TLS fingerprint, user
+                        agent and the website it is embedded on to detect and block
+                        bots. For this purpose Cloudflare acts as our processor.
+                        According to Cloudflare, it additionally uses these signals
+                        as an independent controller to improve its bot detection,
+                        based on its legitimate interests. Transfers to the USA are
+                        safeguarded by EU Standard Contractual Clauses. See the <a
                             href="https://www.cloudflare.com/privacypolicy/"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="footer-link">Cloudflare Privacy Policy</a
+                        > and the <a
+                            href="https://www.cloudflare.com/turnstile-privacy-policy/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="footer-link">Turnstile Privacy Addendum</a
                         >.
                     </li>
                     <li>
@@ -224,6 +267,28 @@ import "../styles/global.css";
                         >.
                     </li>
                 </ul>
+                <p id="youtube">
+                    <strong>Embedded YouTube video:</strong> the start page shows
+                    our trailer, which is hosted on YouTube, a service of Google
+                    Ireland Limited (Gordon House, Barrow Street, Dublin 4,
+                    Ireland). Google is not our processor but acts as an
+                    independent controller. Until you click play, no connection
+                    to YouTube is made; the preview image comes from our own
+                    server. After your click, the video is loaded in YouTube's
+                    privacy-enhanced mode (<code>youtube-nocookie.com</code>).
+                    Google then receives at least your IP address, browser
+                    information and the page you are on, may store information
+                    in your browser and may transfer data to Google LLC in the
+                    USA, which is certified under the EU–U.S. Data Privacy
+                    Framework. Legal basis is your consent by clicking (Art.
+                    6(1)(a) DSGVO, § 25(1) TDDDG). It only applies to that one
+                    page view; reload the page to withdraw it. See the <a
+                        href="https://policies.google.com/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="footer-link">Google Privacy Policy</a
+                    >.
+                </p>
                 <p>
                     This website is built with <a
                         href="https://astro.build/"
