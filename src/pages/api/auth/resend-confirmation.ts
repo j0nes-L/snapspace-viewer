@@ -6,7 +6,7 @@ export const POST: APIRoute = async ({request}) => {
     const responseHeaders = new Headers({'Content-Type': 'application/json'});
     const supabase = createSupabaseServerClientFromRequest(request, responseHeaders);
 
-    let body: {email?: string; captchaToken?: string};
+    let body: {email?: string};
     try {
         body = await request.json();
     } catch {
@@ -37,7 +37,6 @@ export const POST: APIRoute = async ({request}) => {
             email,
             options: {
                 emailRedirectTo: `${getOrigin(request)}/api/auth/callback?flow=signup`,
-                captchaToken: body.captchaToken,
             },
         });
         if (error) errorMessage = error.message;
@@ -53,8 +52,6 @@ export const POST: APIRoute = async ({request}) => {
             msg = 'This email is already confirmed. Please log in instead.';
         else if (/invalid email/i.test(msg))
             msg = 'Please enter a valid email address.';
-        else if (/captcha/i.test(msg))
-            msg = 'Human verification failed. Please try again.';
         return new Response(JSON.stringify({error: msg}), {
             status: 400,
             headers: {'Content-Type': 'application/json'},
