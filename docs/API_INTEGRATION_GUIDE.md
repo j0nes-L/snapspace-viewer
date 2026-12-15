@@ -174,7 +174,15 @@ SNAPSPACE_API_KEY="<your-api-key>"
 
 # feature flags
 ENABLE_REGISTER=false
+
+# Cloudflare Turnstile for the website sign-up form (verified in supabase-register.ts)
+PUBLIC_TURNSTILE_SITE_KEY="<site-key>"
+TURNSTILE_SECRET="<secret-key>"
 ```
+
+Without `TURNSTILE_SECRET` the website sign-up fails closed with `403`. Login, password reset and
+the app's direct Supabase sign-up are not affected; keep CAPTCHA protection **off** in Supabase,
+because it would apply to every auth request, including app logins.
 
 ### Feature flags
 

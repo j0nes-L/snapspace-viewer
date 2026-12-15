@@ -3,7 +3,30 @@ import {createSupabaseServerClientFromRequest} from '../../../lib/supabase-serve
 import {getOrigin} from '../../../lib/get-origin';
 import {isRegistrationEnabled} from '../../../lib/feature-flags';
 
-export const POST: APIRoute = async ({request}) => {
+const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'; // Cloudflare Turnstile token check
+
+/** Returns true only if Cloudflare confirms the sign-up token was solved on this host; fails closed on any error. */
+async function verifyTurnstile(token: unknown, request: Request, remoteip: string): Promise<boolean> {
+    const secret = process.env.TURNSTILE_SECRET ?? import.meta.env.TURNSTILE_SECRET;
+    if (!secret || typeof token !== 'string' || !token || token.length > 2048) return false;
+    try {
+        const res = await fetch(SITEVERIFY_URL, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            signal: AbortSignal.timeout(10_000),
+            body: new URLSearchParams({secret, response: token, remoteip}),
+        });
+        if (!res.ok) return false;
+        const result = await res.json();
+        return result.success === true
+            && result.action === 'signup'
+            && result.hostname === new URL(request.url).hostname;
+    } catch {
+        return false;
+    }
+}
+
+export const POST: APIRoute = async ({request, clientAddress}) => {
     if (!isRegistrationEnabled()) {
         return new Response(JSON.stringify({error: 'Currently for internal use only.'}), {
             status: 403,
@@ -46,11 +69,17 @@ export const POST: APIRoute = async ({request}) => {
         });
     }
 
+    if (!await verifyTurnstile(captchaToken, request, clientAddress)) {
+        return new Response(JSON.stringify({error: 'Human verification failed. Please try again.'}), {
+            status: 403,
+            headers: {'Content-Type': 'application/json'},
+        });
+    }
+
     const {data, error} = await supabase.auth.signUp({
         email,
         password,
         options: {
-            captchaToken,
             data: {display_name: trimmedName},
             emailRedirectTo: `${getOrigin(request)}/api/auth/callback?flow=signup`,
         },
@@ -66,8 +95,6 @@ export const POST: APIRoute = async ({request}) => {
             msg = 'Please enter a valid email address.';
         else if (/password.*short|at least/i.test(msg))
             msg = 'Password must be at least 6 characters.';
-        else if (/captcha/i.test(msg))
-            msg = 'Human verification failed. Please try again.';
         return new Response(JSON.stringify({error: msg}), {
             status: 400,
             headers: {'Content-Type': 'application/json'},

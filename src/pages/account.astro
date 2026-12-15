@@ -103,7 +103,6 @@ const mode = Astro.url.searchParams.get('mode');
                             <label class="login-label" for="login-password">Password</label>
                             <input id="login-password" type="password" class="login-input" placeholder="Password" autocomplete="current-password" required/>
                         </div>
-                        <div id="login-captcha" class="form-group captcha-slot"></div>
                         <div id="login-error" class="login-error hidden"></div>
                         <button type="submit" id="login-btn" class="btn btn-accent auth-submit-btn" disabled>Login</button>
                     </form>
@@ -123,7 +122,6 @@ const mode = Astro.url.searchParams.get('mode');
                                 <label class="login-label" for="forgot-email">Email</label>
                                 <input id="forgot-email" type="email" class="login-input" placeholder="you@example.com" autocomplete="email" required/>
                             </div>
-                            <div id="forgot-captcha" class="form-group captcha-slot"></div>
                             <div id="forgot-error" class="login-error hidden"></div>
                             <button type="submit" id="forgot-btn" class="btn btn-accent auth-submit-btn" disabled>Send Reset Link</button>
                         </form>
@@ -329,7 +327,6 @@ const loginError = document.getElementById('login-error');
 const loginBtn = document.getElementById('login-btn') as HTMLButtonElement | null;
 const loginEmailEl = document.getElementById('login-email') as HTMLInputElement | null;
 const loginPasswordEl = document.getElementById('login-password') as HTMLInputElement | null;
-const loginCaptcha = mountTurnstile(document.getElementById('login-captcha'), 'login'); // human check for password login
 
 function updateLoginBtn() {
     if (loginBtn) loginBtn.disabled = !(loginEmailEl?.value.trim() && loginPasswordEl?.value);
@@ -345,7 +342,6 @@ loginForm?.addEventListener('submit', async (e) => {
     if (!email) { markField('login-email', true); hasError = true; }
     if (!password) { markField('login-password', true); hasError = true; }
     if (hasError) { setError(loginError, 'Please fill in all fields.'); return; }
-    if (loginCaptcha.missing()) { setError(loginError, CAPTCHA_PENDING_MSG); return; }
 
     clearError(loginError);
     if (loginBtn) { loginBtn.disabled = true; loginBtn.innerHTML = LOADING_DOTS; }
@@ -353,7 +349,7 @@ loginForm?.addEventListener('submit', async (e) => {
         const res = await fetch('/api/auth/supabase-login', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({email, password, captchaToken: loginCaptcha.token()}),
+            body: JSON.stringify({email, password}),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
@@ -382,7 +378,6 @@ loginForm?.addEventListener('submit', async (e) => {
         setError(loginError, 'Network error. Please try again.');
         showToast('Network error. Please try again.', 'error');
     } finally {
-        loginCaptcha.reset();
         if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = 'Login'; updateLoginBtn(); }
     }
 });
@@ -471,7 +466,6 @@ const forgotBtn = document.getElementById('forgot-btn') as HTMLButtonElement | n
 const forgotError = document.getElementById('forgot-error');
 const forgotSuccess = document.getElementById('forgot-success');
 const forgotEmailEl = document.getElementById('forgot-email') as HTMLInputElement | null;
-const forgotCaptcha = mountTurnstile(document.getElementById('forgot-captcha'), 'reset_password'); // human check for reset mails
 
 function updateForgotBtn() {
     if (forgotBtn) forgotBtn.disabled = !forgotEmailEl?.value.trim();
@@ -486,7 +480,6 @@ forgotForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = forgotEmailEl?.value.trim() ?? '';
     if (!email) { markField('forgot-email', true); setError(forgotError, 'Please enter your email.'); return; }
-    if (forgotCaptcha.missing()) { setError(forgotError, CAPTCHA_PENDING_MSG); return; }
     clearError(forgotError);
     if (forgotBtn) { forgotBtn.disabled = true; forgotBtn.innerHTML = LOADING_DOTS; }
     if (forgotSuccess) forgotSuccess.classList.add('hidden');
@@ -494,7 +487,7 @@ forgotForm?.addEventListener('submit', async (e) => {
         const res = await fetch('/api/auth/reset-password', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({email, captchaToken: forgotCaptcha.token()}),
+            body: JSON.stringify({email}),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
@@ -514,7 +507,6 @@ forgotForm?.addEventListener('submit', async (e) => {
         setError(forgotError, 'Network error. Please try again.');
         showToast('Network error. Please try again.', 'error');
     } finally {
-        forgotCaptcha.reset();
         if (forgotBtn) { forgotBtn.disabled = false; forgotBtn.textContent = 'Send Reset Link'; updateForgotBtn(); }
     }
 });

@@ -4,7 +4,7 @@ type TurnstileApi = {
     reset(widgetId: string): void;
 };
 
-const SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined; // public Turnstile site key, secret lives in Supabase
+const SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined; // public Turnstile site key, the secret is TURNSTILE_SECRET on the server
 export const CAPTCHA_PENDING_MSG = 'Please complete the human verification first.'; // shown when submitting before the widget is solved
 
 let apiLoaded: Promise<TurnstileApi> | null = null; // shared script load for all widgets on the page
@@ -22,7 +22,7 @@ function loadApi(): Promise<TurnstileApi> {
     return apiLoaded;
 }
 
-/** Renders a Turnstile widget whose single-use token Supabase verifies; call reset() after every request. */
+/** Renders a Turnstile widget whose single-use token the register endpoint verifies; call reset() after every request. */
 export function mountTurnstile(container: HTMLElement | null, action: string) {
     let api: TurnstileApi | undefined;
     let widgetId: string | undefined;
